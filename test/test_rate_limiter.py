@@ -81,3 +81,19 @@ class TestPaceOperation:
             "POST", "/rbcz/premium/api/accounts/123/CZK/transactions"
         ) is None
         assert RateLimiter.OPERATION_LIMITS_PER_SECOND["getTransactionList"] == 4
+
+    def test_future_or_garbage_stamp_cannot_stall(self, tmp_path):
+        limiter = RateLimiter(_make_store(), lock_dir=str(tmp_path))
+        stamp = tmp_path / "rbczpremiumapi_cert_getTransactionList.last"
+        for planted in (f"{time.time() + 3600:.6f}", "inf", "nan", "garbage"):
+            stamp.write_text(planted)
+            start = time.monotonic()
+            limiter.pace_operation("cert", "getTransactionList", 4)
+            assert time.monotonic() - start <= 0.3
+
+    def test_symlinked_stamp_is_not_followed(self, tmp_path):
+        target = tmp_path / "victim"
+        target.write_text("keep")
+        (tmp_path / "rbczpremiumapi_cert_getTransactionList.last").symlink_to(target)
+        RateLimiter(_make_store(), lock_dir=str(tmp_path)).pace_operation("cert", "getTransactionList", 4)
+        assert target.read_text() == "keep"

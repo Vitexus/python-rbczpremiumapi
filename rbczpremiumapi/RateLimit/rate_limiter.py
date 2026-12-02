@@ -9,6 +9,7 @@ cooperatively respect the API rate limits.
 """
 
 import logging
+import math
 import os
 import re
 import tempfile
@@ -65,7 +66,9 @@ class RateLimiter:
         The time of the last call is kept in
         ``<lock_dir>/rbczpremiumapi_<client>_<operation>.last`` - the same file
         the PHP library uses, so PHP and Python processes on one host pace
-        each other.
+        each other. In a shared directory the stamp is untrusted: the wait is
+        capped at one interval and symlinks are not followed. Pass a private
+        ``lock_dir`` (e.g. under ``/var/lib/<app>``) in production.
 
         :param client_id: identifier of the client (certificate fingerprint)
         :param operation: operation name, e.g. ``getTransactionList``
@@ -74,20 +77,34 @@ class RateLimiter:
         if per_second <= 0:
             return
 
+        interval = 1.0 / per_second
         safe_id = re.sub(r"[^a-zA-Z0-9_.-]", "_", f"{client_id}_{operation}")
         stamp_file = os.path.join(self._lock_dir, f"rbczpremiumapi_{safe_id}.last")
+        nofollow = getattr(os, "O_NOFOLLOW", 0)
+
+        last = 0.0
         try:
-            with open(stamp_file, "r", encoding="ascii") as handle:
-                last = float(handle.read().strip() or 0)
+            fd = os.open(stamp_file, os.O_RDONLY | nofollow)
+            with os.fdopen(fd, "r", encoding="ascii") as handle:
+                last = float(handle.read(32).strip() or 0)
         except (OSError, ValueError):
             last = 0.0
 
-        wait = last + (1.0 / per_second) - time.time()
+        now = time.time()
+        # The stamp file may live in a shared directory: never trust it to
+        # make us wait longer than one interval.
+        if not math.isfinite(last) or last > now:
+            last = 0.0
+        wait = min(max(last + interval - now, 0.0), interval)
         if wait > 0:
             time.sleep(wait)
 
-        with open(stamp_file, "w", encoding="ascii") as handle:
-            handle.write(f"{time.time():.6f}")
+        try:
+            fd = os.open(stamp_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | nofollow, 0o600)
+            with os.fdopen(fd, "w", encoding="ascii") as handle:
+                handle.write(f"{time.time():.6f}")
+        except OSError as error:
+            logger.debug("Cannot record pacing stamp %s: %s", stamp_file, error)
 
     def is_wait_mode(self) -> bool:
         """Return ``True`` if the limiter is configured to wait on exhaustion."""
