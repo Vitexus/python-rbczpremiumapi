@@ -12,6 +12,7 @@ import logging
 import math
 import os
 import re
+import stat
 import tempfile
 import time
 from typing import Optional
@@ -80,11 +81,10 @@ class RateLimiter:
         interval = 1.0 / per_second
         safe_id = re.sub(r"[^a-zA-Z0-9_.-]", "_", f"{client_id}_{operation}")
         stamp_file = os.path.join(self._lock_dir, f"rbczpremiumapi_{safe_id}.last")
-        nofollow = getattr(os, "O_NOFOLLOW", 0)
 
         last = 0.0
         try:
-            fd = os.open(stamp_file, os.O_RDONLY | nofollow)
+            fd = self._open_stamp(stamp_file, os.O_RDONLY)
             with os.fdopen(fd, "r", encoding="ascii") as handle:
                 last = float(handle.read(32).strip() or 0)
         except (OSError, ValueError):
@@ -100,8 +100,9 @@ class RateLimiter:
             time.sleep(wait)
 
         try:
-            fd = os.open(stamp_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | nofollow, 0o600)
+            fd = self._open_stamp(stamp_file, os.O_WRONLY | os.O_CREAT)
             with os.fdopen(fd, "w", encoding="ascii") as handle:
+                handle.truncate(0)
                 handle.write(f"{time.time():.6f}")
         except OSError as error:
             logger.debug("Cannot record pacing stamp %s: %s", stamp_file, error)
@@ -165,3 +166,25 @@ class RateLimiter:
                     raise RateLimitExceededException(
                         "Rate-limit (day window) exceeded"
                     )
+
+    @staticmethod
+    def _open_stamp(path: str, flags: int) -> int:
+        """Open a pacing stamp without trusting the (possibly shared) directory.
+
+        Symlinks are not followed, a FIFO cannot block the open, and only a
+        regular file owned by the current user is accepted.
+
+        :raises OSError: when the path is not a usable stamp file
+        """
+        flags |= getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        fd = os.open(path, flags, 0o600)
+        try:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode):
+                raise OSError(f"{path} is not a regular file")
+            if hasattr(os, "getuid") and info.st_uid != os.getuid():
+                raise OSError(f"{path} is owned by another user")
+        except OSError:
+            os.close(fd)
+            raise
+        return fd

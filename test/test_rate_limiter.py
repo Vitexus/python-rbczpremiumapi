@@ -97,3 +97,10 @@ class TestPaceOperation:
         (tmp_path / "rbczpremiumapi_cert_getTransactionList.last").symlink_to(target)
         RateLimiter(_make_store(), lock_dir=str(tmp_path)).pace_operation("cert", "getTransactionList", 4)
         assert target.read_text() == "keep"
+
+    def test_fifo_stamp_cannot_block(self, tmp_path):
+        import os
+        os.mkfifo(tmp_path / "rbczpremiumapi_cert_getTransactionList.last")
+        start = time.monotonic()
+        RateLimiter(_make_store(), lock_dir=str(tmp_path)).pace_operation("cert", "getTransactionList", 4)
+        assert time.monotonic() - start <= 0.3
