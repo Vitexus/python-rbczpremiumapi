@@ -3,29 +3,44 @@
 {{>partial_header}}
 
 import unittest
-from {{package}}.{{classVarName}} import {{classname}}
 
-class Test{{classname}}(unittest.TestCase):
+from {{packageName}}.{{apiPackage}}.{{classFilename}} import {{classname}}
+
+
+class {{#operations}}Test{{classname}}(unittest.{{#asyncio}}IsolatedAsyncio{{/asyncio}}TestCase):
     """{{classname}} unit test stubs"""
 
-    def setUp(self):
+    {{#asyncio}}
+    async def asyncSetUp(self) -> None:
         self.api = {{classname}}()
 
-    def tearDown(self):
+    async def asyncTearDown(self) -> None:
+        await self.api.api_client.close()
+    {{/asyncio}}
+    {{^asyncio}}
+    def setUp(self) -> None:
+        self.api = {{classname}}()
+
+    def tearDown(self) -> None:
         pass
+    {{/asyncio}}
 
-{{#operations}}
-{{#operation}}
-    def test_{{operationId}}(self):
-        """Test case for {{operationId}}
+    {{#operation}}
+    {{#asyncio}}
+    async def test_{{operationId}}(self) -> None:
+    {{/asyncio}}
+    {{^asyncio}}
+    def test_{{operationId}}(self) -> None:
+    {{/asyncio}}
+        """Test case for {{{operationId}}}
 
-{{#notes}}
-        {{notes}}
-{{/notes}}
+{{#summary}}
+        {{{.}}}
+{{/summary}}
         """
         pass
 
-{{/operation}}
+   {{/operation}}
 {{/operations}}
 
 if __name__ == '__main__':

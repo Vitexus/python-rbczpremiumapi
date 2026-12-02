@@ -5,9 +5,12 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**batch_name** | **str** | Batch name | [optional] 
-**batch_file_status** | **str** | Status of batch file import | [optional] 
+**batch_name** | **str** | Batch name | 
+**batch_file_status** | **str** | Status of batch file import | 
 **create_date** | **date** | The date when the batch was created | [optional] 
+**combined** | **bool** | Combined payments | [optional] 
+**error_code** | **str** | Error code in case batch file import failed (major ERROR only) | [optional] 
+**error_description** | **str** | Error description in case batch file import failed (major ERROR only) | [optional] 
 **batch_items** | [**List[GetBatchDetail200ResponseBatchItemsInner]**](GetBatchDetail200ResponseBatchItemsInner.md) |  | [optional] 
 
 ## Example

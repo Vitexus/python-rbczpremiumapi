@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **balance_type** | **str** | the balance type (CODEBOOK: AccountBalanceTypes) | 
 **currency** | **str** | The currency of the balance | 
 **value** | **float** | The balance amount | 
+**balance_date** | **date** | The date and time representing the balance for a specific day. | [optional] 
 
 ## Example
 

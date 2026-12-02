@@ -15,7 +15,7 @@
     Do not edit the class manually.
 """
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 # import apis into sdk package
 from .PremiumAPI.download_statement_api import DownloadStatementApi
@@ -47,6 +47,7 @@ from rbczpremiumapi.Model.exchange_rate_list import ExchangeRateList
 from rbczpremiumapi.Model.get_accounts200_response import GetAccounts200Response
 from rbczpremiumapi.Model.get_accounts200_response_accounts_inner import GetAccounts200ResponseAccountsInner
 from rbczpremiumapi.Model.get_balance200_response import GetBalance200Response
+from rbczpremiumapi.Model.get_balance400_response import GetBalance400Response
 from rbczpremiumapi.Model.get_balance200_response_currency_folders_inner import GetBalance200ResponseCurrencyFoldersInner
 from rbczpremiumapi.Model.get_balance200_response_currency_folders_inner_balances_inner import GetBalance200ResponseCurrencyFoldersInnerBalancesInner
 from rbczpremiumapi.Model.get_balance401_response import GetBalance401Response
@@ -56,6 +57,7 @@ from rbczpremiumapi.Model.get_balance429_response import GetBalance429Response
 from rbczpremiumapi.Model.get_batch_detail200_response import GetBatchDetail200Response
 from rbczpremiumapi.Model.get_batch_detail200_response_batch_items_inner import GetBatchDetail200ResponseBatchItemsInner
 from rbczpremiumapi.Model.get_batch_detail200_response_batch_items_inner_account_info import GetBatchDetail200ResponseBatchItemsInnerAccountInfo
+from rbczpremiumapi.Model.get_batch_detail202_response import GetBatchDetail202Response
 from rbczpremiumapi.Model.get_batch_detail400_response import GetBatchDetail400Response
 from rbczpremiumapi.Model.get_statements200_response import GetStatements200Response
 from rbczpremiumapi.Model.get_statements200_response_statements_inner import GetStatements200ResponseStatementsInner

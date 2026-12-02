@@ -5,8 +5,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**error** | **str** |  | [optional] 
-**error_description** | **str** |  | [optional] 
+**error** | **str** |  | 
+**error_description** | **str** | Human-readable reason from the API gateway. Observed values include &#x60;Certificate is terminated&#x60; (revoked in Internet Banking) and &#x60;Certificate is blocked&#x60; (yearly automatic block).  | 
 
 ## Example
 

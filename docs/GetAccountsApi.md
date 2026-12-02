@@ -79,7 +79,7 @@ No authorization required
 |-------------|-------------|------------------|
 **200** |  |  -  |
 **204** | Nonexisting page or empty content.  |  -  |
-**401** | Certificate is invalid. |  -  |
+**401** | Client certificate serial number is missing, or the certificate is in an invalid state (blocked, terminated, or otherwise not accepted for mTLS). Observed production body: &#x60;{\&quot;error\&quot;:\&quot;UNAUTHORISED\&quot;,\&quot;error_description\&quot;:\&quot;Certificate is terminated\&quot;}&#x60;. Other observed &#x60;error_description&#x60; for the same &#x60;error&#x60;: &#x60;Certificate is blocked&#x60;.  |  -  |
 **403** | No access rights to perform the operation. |  -  |
 **429** | User has sent too many requests in a given amount of time. |  -  |
 

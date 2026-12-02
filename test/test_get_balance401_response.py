@@ -5,7 +5,7 @@
 """
     Production
 
-    ##### API Overview - Accounts list and balance - Transaction overview (also for saving accounts) - Payments import - Statement list and download - FX rates  ##### Authentication Before making a call to Premium API, you need to register your app at our _Developer portal_. This is where you get the **ClientID** that your application must send in the request as &#x60;X-IBM-Client-Id&#x60;. This is the key that grants your app access to the API.  However, this may not be enough. Your application needs to use mTLS to call most operations here. Thus, you not only need _https_ but also a client certificate issued by us. The exception is two operations for FX rates that are accessible also without a client certificate.  Each bank client/user can issue several certificates. Each certificate can permit different sets of operations (http methods) on different bank accounts. All this must be configured in Internet Banking first by each bank client/user (bank clients need to look under _Settings_ and do not forget to download the certificate at the last step). The certificate is downloaded in **PKCS#12** format as **\\*.p12** file and protected by a password chosen by the bank client/user. Yes, your app needs the password as well to get use of the **\\*p12** file for establishing mTLS connection to the bank.  Client certificates issued in Internet Banking for bank clients/users have limited validity (e.g. **5 years**). However, **each year** certificates are automatically blocked and bank client/user must unblock them in Internet Banking. It is possible to do it in advance and prolong the time before the certificate is blocked. Your app should be prepared for these scenarios and it should communicate such cases to your user in advance to provide seamless service and high user-experience of your app.  ##### Rate Limiting The number of requests in each API operation is limited to 10 per client per sliding second and 5000 per client per sliding day. The exception is the &#39;Download Statement&#39; operation with the limits lowered to 5 per client per sliding second and 1500 per client per sliding day. This is because it transports potentially sizeable binary files. The consumer must be able to handle HTTP status 429 in case of exceeding these limits.  Response headers &#x60;X-RateLimit-Limit-Second&#x60; and &#x60;X-RateLimit-Limit-Day&#x60; show the actual limits configured for the specific operation. Response headers &#x60;X-RateLimit-Remaining-Second&#x60; and &#x60;X-RateLimit-Remaining-Day&#x60; are returned to help prevent the limits from being exceeded.  ##### Notes Be aware, that in certain error situations, API can return specific error structures along with 5xx status code, which is not explicitely defined below.  ##### Quick Start Client Feel free to download a &lt;a href&#x3D;\&quot;assets/PremiumApiClient.java\&quot; download&gt;simple Java client&lt;/a&gt; that gives you quick access to our API. 
+    ##### API Overview - Accounts list and balance - Transaction overview (also for saving accounts) - Payments import - Statement list and download - FX rates  ##### Authentication Before making a call to Premium API, you need to register your app at our _Developer portal_. This is where you get the **ClientID** that your application must send in the request as &#x60;X-IBM-Client-Id&#x60;. This is the key that grants your app access to the API.  However, this may not be enough. Your application needs to use mTLS to call most operations here. Thus, you not only need _https_ but also a client certificate issued by us. The exception is two operations for FX rates that are accessible also without a client certificate.  Each bank client/user can issue several certificates. Each certificate can permit different sets of operations (http methods) on different bank accounts. All this must be configured in Internet Banking first by each bank client/user (bank clients need to look under _Settings_ and do not forget to download the certificate at the last step). The certificate is downloaded in **PKCS#12** format as **\\*.p12** file and protected by a password chosen by the bank client/user. Yes, your app needs the password as well to get use of the **\\*p12** file for establishing mTLS connection to the bank.  Client certificates issued in Internet Banking for bank clients/users have limited validity (e.g. **5 years**). However, **each year** certificates are automatically blocked and bank client/user must unblock them in Internet Banking. It is possible to do it in advance and prolong the time before the certificate is blocked. Your app should be prepared for these scenarios and it should communicate such cases to your user in advance to provide seamless service and high user-experience of your app.  Not covered by the original bank documentation (observed empirically): a certificate that is still X.509-valid and whose PKCS#12 password is correct can still be rejected by the API. In that case every mTLS operation returns HTTP **401** with JSON body &#x60;{\&quot;error\&quot;:\&quot;UNAUTHORISED\&quot;,\&quot;error_description\&quot;:\&quot;&lt;reason&gt;\&quot;}&#x60;. Observed &#x60;error_description&#x60; values: - &#x60;Certificate is terminated&#x60; — the certificate was revoked/terminated in Internet Banking - &#x60;Certificate is blocked&#x60; — the yearly automatic block; the user must unblock it in Internet Banking Do not treat a readable &#x60;.p12&#x60; file or unexpired &#x60;notAfter&#x60; as proof that the API will accept the certificate.  ##### Rate Limiting The number of requests in each API operation is limited to 10 per client per sliding second and 5000 per client per sliding day. The &#39;Get Transaction List&#39; operation is limited to 4 requests per client per sliding second. The &#39;Download Statement&#39; operation has limits lowered to 5 per client per sliding second and 1500 per client per sliding day. This is because it transports potentially sizeable binary files. The consumer must be able to handle HTTP status 429 in case of exceeding these limits.  Response headers &#x60;X-RateLimit-Limit-Second&#x60; and &#x60;X-RateLimit-Limit-Day&#x60; show the actual limits configured for the specific operation. Response headers &#x60;X-RateLimit-Remaining-Second&#x60; and &#x60;X-RateLimit-Remaining-Day&#x60; are returned to help prevent the limits from being exceeded.  ##### Notes Be aware, that in certain error situations, API can return specific error structures along with 5xx status code, which is not explicitely defined below.  Not covered by this specification (observed empirically, not documented by Raiffeisenbank): when the API gateway itself is down rather than rejecting an individual request, every endpoint returns HTTP 500 together with an &#x60;outage: yes&#x60; response header, regardless of account/certificate/client - this is distinguishable from a per-request 500 caused by bad input or a transient backend error, which does not carry this header.  ##### Quick Start Client Feel free to download a &lt;a href&#x3D;\&quot;assets/PremiumApiClient.java\&quot; download&gt;simple Java client&lt;/a&gt; that gives you quick access to our API. 
 
     The version of the OpenAPI document: 1.1.20240910
     Generated by OpenAPI Generator: https://openapi-generator.tech
@@ -14,7 +14,8 @@
 """
 
 import unittest
-from rbczpremiumapi.Model. GetBalance401Response
+
+from rbczpremiumapi.Model.get_balance401_response import GetBalance401Response
 
 class TestGetBalance401Response(unittest.TestCase):
     """GetBalance401Response unit test stubs"""
@@ -25,24 +26,30 @@ class TestGetBalance401Response(unittest.TestCase):
     def tearDown(self):
         pass
 
-    def make_instance(self, include_optional=False):
+    def make_instance(self, include_optional) -> GetBalance401Response:
         """Test GetBalance401Response
             include_optional is a boolean, when False only required
             params are included, when True both required and
             optional params are included """
-
+        # uncomment below to create an instance of `GetBalance401Response`
+        """
+        model = GetBalance401Response()
         if include_optional:
             return GetBalance401Response(
+                error = 'UNAUTHORISED',
+                error_description = 'Certificate is terminated'
             )
         else:
             return GetBalance401Response(
-            )
+                error = 'UNAUTHORISED',
+                error_description = 'Certificate is terminated',
+        )
+        """
 
-    def testMandatoryParams(self):
+    def testGetBalance401Response(self):
         """Test GetBalance401Response"""
-        inst_req_only = self.make_instance(include_optional=False)
-        inst_req_and_optional = self.make_instance(include_optional=True)
-
+        # inst_req_only = self.make_instance(include_optional=False)
+        # inst_req_and_optional = self.make_instance(include_optional=True)
 
 if __name__ == '__main__':
     unittest.main()

@@ -24,7 +24,7 @@ Client certificates issued in Internet Banking for bank clients/users have limit
 
 ##### Rate Limiting
 
-The number of requests in each API operation is limited to 10 per client per sliding second and 5000 per client per sliding day. The exception is the 'Download Statement' operation with the limits lowered to 5 per client per sliding second and 1500 per client per sliding day. This is because it transports potentially sizeable binary files. The consumer must be able to handle HTTP status 429 in case of exceeding these limits.
+The number of requests in each API operation is limited to 10 per client per sliding second and 5000 per client per sliding day. The 'Get Transaction List' operation is limited to 4 requests per client per sliding second (`RateLimiter.pace_operation()` spaces such calls; see `RateLimiter.OPERATION_LIMITS_PER_SECOND`). The exception is the 'Download Statement' operation with the limits lowered to 5 per client per sliding second and 1500 per client per sliding day. This is because it transports potentially sizeable binary files. The consumer must be able to handle HTTP status 429 in case of exceeding these limits.
 
 Response headers `X-RateLimit-Limit-Second` and `X-RateLimit-Limit-Day` show the actual limits configured for the specific operation. Response headers `X-RateLimit-Remaining-Second` and `X-RateLimit-Remaining-Day` are returned to help prevent the limits from being exceeded.
 
@@ -149,6 +149,7 @@ _UploadPaymentsApi_ | [**import_payments**](docs/UploadPaymentsApi.md#import_pay
 - [GetBalance200Response](docs/GetBalance200Response.md)
 - [GetBalance200ResponseCurrencyFoldersInner](docs/GetBalance200ResponseCurrencyFoldersInner.md)
 - [GetBalance200ResponseCurrencyFoldersInnerBalancesInner](docs/GetBalance200ResponseCurrencyFoldersInnerBalancesInner.md)
+- [GetBalance400Response](docs/GetBalance400Response.md)
 - [GetBalance401Response](docs/GetBalance401Response.md)
 - [GetBalance403Response](docs/GetBalance403Response.md)
 - [GetBalance404Response](docs/GetBalance404Response.md)
@@ -156,6 +157,7 @@ _UploadPaymentsApi_ | [**import_payments**](docs/UploadPaymentsApi.md#import_pay
 - [GetBatchDetail200Response](docs/GetBatchDetail200Response.md)
 - [GetBatchDetail200ResponseBatchItemsInner](docs/GetBatchDetail200ResponseBatchItemsInner.md)
 - [GetBatchDetail200ResponseBatchItemsInnerAccountInfo](docs/GetBatchDetail200ResponseBatchItemsInnerAccountInfo.md)
+- [GetBatchDetail202Response](docs/GetBatchDetail202Response.md)
 - [GetBatchDetail400Response](docs/GetBatchDetail400Response.md)
 - [GetStatements200Response](docs/GetStatements200Response.md)
 - [GetStatements200ResponseStatementsInner](docs/GetStatements200ResponseStatementsInner.md)

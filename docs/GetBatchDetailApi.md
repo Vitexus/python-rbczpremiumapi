@@ -12,7 +12,9 @@ Method | HTTP request | Description
 
 Getting details about state of processing of imported batch file and created batch transactions.
 
-All possible batch `status` values are: DRAFT, ERROR, FOR_SIGN, VERIFIED, PASSING_TO_BANK, PASSED, PASSED_TO_BANK_WITH_ERROR, UNDISCLOSED
+ - All possible batch `BatchFileStatus` values in BatchItems are: OK, UPLOADED, PROCESSING, ERROR
+ - All possible batch `status` values in BatchItems are: DRAFT, ERROR, FOR_SIGN, VERIFIED, PASSING_TO_BANK, PASSED, PASSED_TO_BANK_WITH_ERROR, UNDISCLOSED
+ - All possible `batchType` values are: DPO, FPO, DD, SEPA
 
 ### Example
 
@@ -76,11 +78,12 @@ No authorization required
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**200** | Batch payment detail. |  -  |
+**200** | The batch processing is finished. Raiffeisenbank documents three variants of this response (published as &#39;200 (OK)&#39;, &#39;200 (minor ERROR)&#39; and &#39;200 (major ERROR)&#39;, which are not valid Swagger 2.0 response codes, so they are merged into one schema here): OK - batchFileStatus is OK and batchItems carry the package status (DRAFT, FOR_SIGN, VERIFIED, PASSING_TO_BANK, PASSED, PASSED_TO_BANK_WITH_ERROR, UNDISCLOSED); minor ERROR - batchFileStatus is OK and a batchItems status is ERROR (e.g. invalid date); major ERROR - batchFileStatus is ERROR, errorCode/errorDescription are set and batchItems is null. |  -  |
+**202** | The batch file is still being processed. The batchFileStatus is UPLOADED or PROCESSING, and the batchItems are null. |  -  |
 **400** | Bad request, validation error. |  -  |
-**401** | Certificate is invalid. |  -  |
+**401** | Client certificate serial number is missing, or the certificate is in an invalid state (blocked, terminated, or otherwise not accepted for mTLS). Observed production body: &#x60;{\&quot;error\&quot;:\&quot;UNAUTHORISED\&quot;,\&quot;error_description\&quot;:\&quot;Certificate is terminated\&quot;}&#x60;. Other observed &#x60;error_description&#x60; for the same &#x60;error&#x60;: &#x60;Certificate is blocked&#x60;.  |  -  |
 **403** | No access rights to perform the operation. |  -  |
-**404** |  |  -  |
+**404** | BatchFileId not found |  -  |
 **429** | User has sent too many requests in a given amount of time. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

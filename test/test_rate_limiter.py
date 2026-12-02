@@ -49,3 +49,35 @@ class TestRateLimiter:
         limiter = RateLimiter(store, wait_mode=False)
         with pytest.raises(RateLimitExceededException):
             limiter.check_before_request("client")
+
+
+class TestPaceOperation:
+    def test_spaces_calls_of_limited_operation(self, tmp_path):
+        limiter = RateLimiter(_make_store(), lock_dir=str(tmp_path))
+        start = time.monotonic()
+        for _ in range(3):
+            limiter.pace_operation("cert", "getTransactionList", 4)
+        # three calls at 4/s need at least two 0.25 s gaps
+        assert time.monotonic() - start >= 0.45
+        assert (tmp_path / "rbczpremiumapi_cert_getTransactionList.last").exists()
+
+    def test_zero_limit_disables_pacing(self, tmp_path):
+        limiter = RateLimiter(_make_store(), lock_dir=str(tmp_path))
+        start = time.monotonic()
+        for _ in range(5):
+            limiter.pace_operation("cert", "getTransactionList", 0)
+        assert time.monotonic() - start < 0.1
+        assert not list(tmp_path.iterdir())
+
+    def test_limited_operation_of_recognises_transaction_list(self):
+        assert RateLimiter.limited_operation_of(
+            "GET", "/rbcz/premium/api/accounts/123/CZK/transactions"
+        ) == "getTransactionList"
+        assert RateLimiter.limited_operation_of(
+            "GET", "/rbcz/premium/mock/accounts/123/CZK/transactions"
+        ) == "getTransactionList"
+        assert RateLimiter.limited_operation_of("GET", "/rbcz/premium/api/accounts") is None
+        assert RateLimiter.limited_operation_of(
+            "POST", "/rbcz/premium/api/accounts/123/CZK/transactions"
+        ) is None
+        assert RateLimiter.OPERATION_LIMITS_PER_SECOND["getTransactionList"] == 4

@@ -16,6 +16,7 @@ docs/GetAccountsApi.md
 docs/GetBalance200Response.md
 docs/GetBalance200ResponseCurrencyFoldersInner.md
 docs/GetBalance200ResponseCurrencyFoldersInnerBalancesInner.md
+docs/GetBalance400Response.md
 docs/GetBalance401Response.md
 docs/GetBalance403Response.md
 docs/GetBalance404Response.md
@@ -23,6 +24,7 @@ docs/GetBalance429Response.md
 docs/GetBatchDetail200Response.md
 docs/GetBatchDetail200ResponseBatchItemsInner.md
 docs/GetBatchDetail200ResponseBatchItemsInnerAccountInfo.md
+docs/GetBatchDetail202Response.md
 docs/GetBatchDetail400Response.md
 docs/GetBatchDetailApi.md
 docs/GetFxRatesApi.md
@@ -70,6 +72,7 @@ rbczpremiumapi/Model/get_accounts200_response_accounts_inner.py
 rbczpremiumapi/Model/get_balance200_response.py
 rbczpremiumapi/Model/get_balance200_response_currency_folders_inner.py
 rbczpremiumapi/Model/get_balance200_response_currency_folders_inner_balances_inner.py
+rbczpremiumapi/Model/get_balance400_response.py
 rbczpremiumapi/Model/get_balance401_response.py
 rbczpremiumapi/Model/get_balance403_response.py
 rbczpremiumapi/Model/get_balance404_response.py
@@ -77,6 +80,7 @@ rbczpremiumapi/Model/get_balance429_response.py
 rbczpremiumapi/Model/get_batch_detail200_response.py
 rbczpremiumapi/Model/get_batch_detail200_response_batch_items_inner.py
 rbczpremiumapi/Model/get_batch_detail200_response_batch_items_inner_account_info.py
+rbczpremiumapi/Model/get_batch_detail202_response.py
 rbczpremiumapi/Model/get_batch_detail400_response.py
 rbczpremiumapi/Model/get_statements200_response.py
 rbczpremiumapi/Model/get_statements200_response_statements_inner.py
@@ -106,6 +110,8 @@ rbczpremiumapi/Model/import_payments200_response.py
 rbczpremiumapi/Model/import_payments400_response.py
 rbczpremiumapi/Model/import_payments413_response.py
 rbczpremiumapi/Model/import_payments415_response.py
+rbczpremiumapi/Outage/__init__.py
+rbczpremiumapi/Outage/outage_exception.py
 rbczpremiumapi/PremiumAPI/__init__.py
 rbczpremiumapi/PremiumAPI/download_statement_api.py
 rbczpremiumapi/PremiumAPI/get_account_balance_api.py
@@ -140,6 +146,7 @@ test/test_get_accounts_api.py
 test/test_get_balance200_response.py
 test/test_get_balance200_response_currency_folders_inner.py
 test/test_get_balance200_response_currency_folders_inner_balances_inner.py
+test/test_get_balance400_response.py
 test/test_get_balance401_response.py
 test/test_get_balance403_response.py
 test/test_get_balance404_response.py
@@ -147,6 +154,7 @@ test/test_get_balance429_response.py
 test/test_get_batch_detail200_response.py
 test/test_get_batch_detail200_response_batch_items_inner.py
 test/test_get_batch_detail200_response_batch_items_inner_account_info.py
+test/test_get_batch_detail202_response.py
 test/test_get_batch_detail400_response.py
 test/test_get_batch_detail_api.py
 test/test_get_fx_rates_api.py
@@ -181,5 +189,6 @@ test/test_import_payments200_response.py
 test/test_import_payments400_response.py
 test/test_import_payments413_response.py
 test/test_import_payments415_response.py
+test/test_outage_exception.py
 test/test_upload_payments_api.py
 tox.ini

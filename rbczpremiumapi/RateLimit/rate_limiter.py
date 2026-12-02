@@ -9,7 +9,11 @@ cooperatively respect the API rate limits.
 """
 
 import logging
+import os
+import re
+import tempfile
 import time
+from typing import Optional
 
 from rbczpremiumapi.RateLimit.rate_limit_exceeded_exception import RateLimitExceededException
 from rbczpremiumapi.RateLimit.rate_limit_store_interface import RateLimitStoreInterface
@@ -25,9 +29,65 @@ class RateLimiter:
         if ``False`` it raises :class:`RateLimitExceededException`
     """
 
-    def __init__(self, store: RateLimitStoreInterface, wait_mode: bool = True) -> None:
+    #: Operations with a lower per-second limit than the default 10 req/s
+    #: (same table as the PHP ``ApiClient::OPERATION_LIMITS_PER_SECOND``).
+    OPERATION_LIMITS_PER_SECOND = {
+        "getTransactionList": 4,
+    }
+
+    _TRANSACTIONS_PATH = re.compile(r"/rbcz/premium/(api|mock)/accounts/[^/]+/[^/]+/transactions$")
+
+    def __init__(
+        self,
+        store: RateLimitStoreInterface,
+        wait_mode: bool = True,
+        lock_dir: Optional[str] = None,
+    ) -> None:
         self._store = store
         self._wait_mode = wait_mode
+        self._lock_dir = lock_dir or tempfile.gettempdir()
+
+    @classmethod
+    def limited_operation_of(cls, method: str, path: str) -> Optional[str]:
+        """Return the operation name when the request falls under a lower
+        per-second limit (see :attr:`OPERATION_LIMITS_PER_SECOND`), else ``None``.
+
+        :param method: HTTP method of the request
+        :param path: URL path of the request
+        """
+        if method.upper() == "GET" and cls._TRANSACTIONS_PATH.search(path):
+            return "getTransactionList"
+        return None
+
+    def pace_operation(self, client_id: str, operation: str, per_second: int) -> None:
+        """Space calls of one operation so they stay under *per_second*.
+
+        The time of the last call is kept in
+        ``<lock_dir>/rbczpremiumapi_<client>_<operation>.last`` - the same file
+        the PHP library uses, so PHP and Python processes on one host pace
+        each other.
+
+        :param client_id: identifier of the client (certificate fingerprint)
+        :param operation: operation name, e.g. ``getTransactionList``
+        :param per_second: allowed calls per second; ``0`` disables pacing
+        """
+        if per_second <= 0:
+            return
+
+        safe_id = re.sub(r"[^a-zA-Z0-9_.-]", "_", f"{client_id}_{operation}")
+        stamp_file = os.path.join(self._lock_dir, f"rbczpremiumapi_{safe_id}.last")
+        try:
+            with open(stamp_file, "r", encoding="ascii") as handle:
+                last = float(handle.read().strip() or 0)
+        except (OSError, ValueError):
+            last = 0.0
+
+        wait = last + (1.0 / per_second) - time.time()
+        if wait > 0:
+            time.sleep(wait)
+
+        with open(stamp_file, "w", encoding="ascii") as handle:
+            handle.write(f"{time.time():.6f}")
 
     def is_wait_mode(self) -> bool:
         """Return ``True`` if the limiter is configured to wait on exhaustion."""

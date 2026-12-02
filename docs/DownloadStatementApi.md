@@ -12,7 +12,12 @@ Method | HTTP request | Description
 
 Download the selected statement.
 
-Returns one of the following `Content-type` header values depending on  the downloaded document type: <code>application/pdf</code>, <code>application/xml</code>, <code>text/mt940</code>, <code>application/json</code> (in case of an error).
+Returns one of the following `Content-type` header values depending on the downloaded document type: <code>application/pdf</code>, <code>application/xml</code>, <code>text/mt940</code>, <code>application/json</code> (in case of an error).
+
+Supported formats and versions by Premium API are:
+- PDF
+- MT940
+- Camt.053 (XML)
 
 
 ### Example
@@ -82,7 +87,7 @@ No authorization required
 **200** | Document present and ready for download. |  -  |
 **204** | Nonexisting page or empty content. |  -  |
 **400** | Bad request, validation error. |  -  |
-**401** | Certificate is invalid. |  -  |
+**401** | Client certificate serial number is missing, or the certificate is in an invalid state (blocked, terminated, or otherwise not accepted for mTLS). Observed production body: &#x60;{\&quot;error\&quot;:\&quot;UNAUTHORISED\&quot;,\&quot;error_description\&quot;:\&quot;Certificate is terminated\&quot;}&#x60;. Other observed &#x60;error_description&#x60; for the same &#x60;error&#x60;: &#x60;Certificate is blocked&#x60;.  |  -  |
 **403** | No access rights to perform the operation. |  -  |
 **404** | Indicates that requested resource does not exist. |  -  |
 **429** | User has sent too many requests in a given amount of time. |  -  |
